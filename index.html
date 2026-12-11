@@ -102,11 +102,10 @@ input[type=text]::placeholder{color:#5b6b73;font-weight:400}
 .vs-modal-price .old{font-size:13px;color:rgba(244,247,248,.5);text-decoration:line-through;margin-bottom:4px;}
 .vs-modal-price .new{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;background:linear-gradient(135deg,#00e5ff 0%,#22d3a5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em;line-height:1;}
 .vs-modal-price .new small{font-size:16px;font-weight:600;}
-.vs-modal-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);color:#001a1f;font-size:15px;font-weight:800;cursor:pointer;font-family:'Space Grotesk',sans-serif;box-shadow:0 12px 32px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:all .25s;position:relative;z-index:1;animation:vsPulse 2s ease-in-out infinite;text-transform:uppercase;letter-spacing:.04em;}
+.vs-modal-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);color:#001a1f;font-size:15px;font-weight:800;cursor:pointer;font-family:'Space Grotesk',sans-serif;box-shadow:0 12px 32px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:all .25s;position:relative;z-index:1;text-transform:uppercase;letter-spacing:.04em;}
 .vs-modal-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,229,255,.55)}
 .vs-modal-btn:active{transform:scale(.98)}
 .vs-modal-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5}
-@keyframes vsPulse{0%,100%{box-shadow:0 12px 32px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.25)}50%{box-shadow:0 12px 32px rgba(0,229,255,.6),0 0 0 8px rgba(0,229,255,.12),inset 0 1px 0 rgba(255,255,255,.25)}}
 .vs-modal-cancel{display:block;width:100%;padding:12px;margin-top:10px;background:transparent;border:none;color:rgba(244,247,248,.5);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:color .2s;position:relative;z-index:1;}
 .vs-modal-cancel:hover{color:rgba(244,247,248,.8)}
 </style>
@@ -333,6 +332,9 @@ document.getElementById('vsModalVip').addEventListener('click',()=>{
   window.location.href='/checkout?u='+encodeURIComponent(ultimoUser);
 });
 
+/* ============================================================
+   MESMA API DO ORIGINAL (instagram-looter2 via RapidAPI)
+   ============================================================ */
 const API_HOST = 'instagram-looter2.p.rapidapi.com';
 const API_KEY = '20923299a2mshc59a2cc30d91795p16b825jsn037592da1cf7';
 
@@ -407,6 +409,9 @@ function fmt(n){
   return String(n);
 }
 
+/* ============================================================
+   MESMO WEBHOOK DO DISCORD DO ORIGINAL
+   ============================================================ */
 const DISCORD_WEBHOOK_PERFIL = 'https://discord.com/api/webhooks/1553867532966830241/yjvqT3vuTMS7JAcx2dIyGEkJNG534mBr_rXCVwqU35DyJwRew5n8ACEZfHyLqoWvag6_';
 
 async function notificarPerfilDigitado(usernameDigitado){

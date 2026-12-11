@@ -13,8 +13,8 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Checkout | Privora</title>
-<link rel="icon" href="https://i.imgur.com/Z4JMSp7.png">
+<title>Checkout | Verispy</title>
+<link rel="icon" href="https://i.imgur.com/p7i9Dqj.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -134,7 +134,7 @@
   <form id="checkout-form" class="b2-stack" novalidate>
 
     <div class="b2-banner">
-      <img src="https://i.imgur.com/Z4JMSp7.png" alt="Privora">
+      <img src="https://i.imgur.com/p7i9Dqj.png" alt="Verispy">
     </div>
 
     <div class="b2-card">
@@ -156,8 +156,8 @@
       <div class="b2-section-body">
         <div class="b2-summary">
           <div class="b2-summary-product">
-            <img src="https://i.imgur.com/z3TTFl2.png" alt="Privora" class="b2-summary-logo">
-            <div><div class="b2-summary-title">Acesso Completo — Privora <span id="alvoNome"></span></div><div class="b2-summary-price" id="product-price">R$ 19,90</div></div>
+            <img src="https://i.imgur.com/fPCmKKl.png" alt="Verispy" class="b2-summary-logo">
+            <div><div class="b2-summary-title">Acesso Completo — Verispy <span id="alvoNome"></span></div><div class="b2-summary-price" id="product-price">R$ 19,90</div></div>
           </div>
           <hr class="b2-summary-divider">
           <div class="b2-summary-total"><span>Total</span><span class="b2-summary-total-val" id="total-price">R$ 19,90</span></div>
@@ -471,7 +471,7 @@
         const resp = await fetch('/api/criar-pix', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ valor: BASE_AMOUNT / 100, descricao: 'Acesso Completo - Privora' + (alvo ? ` @${alvo}` : ''), nome_cliente: fd.get('customer_name') || 'Cliente' })
+          body: JSON.stringify({ valor: BASE_AMOUNT / 100, descricao: 'Acesso Completo - Verispy' + (alvo ? ` @${alvo}` : ''), nome_cliente: fd.get('customer_name') || 'Cliente' })
         });
         const json = await resp.json();
         if (!json.success) {

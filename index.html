@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Privora ®</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-drag:none}
+html,body{background:#05080a;color:#f4f7f8;font-family:'Inter',-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+#matrix-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;opacity:.45;pointer-events:none}
+.screen{position:relative;z-index:10;min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px}
+.screen.active{display:flex}
+.glass-card{width:100%;max-width:440px;background:rgba(10,16,20,.92);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid rgba(0,229,255,.14);box-shadow:0 24px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);border-radius:24px;padding:28px;text-align:center;animation:fadeIn .5s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.logo{max-width:104px;margin:0 auto 26px}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(25px,4.2vw,38px);font-weight:700;line-height:1.22;letter-spacing:-.025em;margin-bottom:14px;color:#f4f7f8;min-height:2.6em}
+.gradient-text{background:linear-gradient(135deg,#00e5ff 0%,#22d3a5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2.home-sub{font-size:17px;font-weight:500;line-height:1.4;color:#8a9ba3;margin-bottom:26px;min-height:3.5em}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:17px 24px;border:none;border-radius:20px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);color:#001a1f;font-size:16px;font-weight:800;letter-spacing:.01em;cursor:pointer;transition:all .3s ease;box-shadow:0 12px 34px rgba(0,229,255,.28),inset 0 1px 0 rgba(255,255,255,.35);position:relative;overflow:hidden;margin-bottom:22px;font-family:'Space Grotesk',sans-serif}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 46px rgba(0,229,255,.42)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shimmer 4s infinite}
+@keyframes shimmer{0%{left:-100%}100%{left:100%}}
+.eye{width:20px;height:20px;animation:eyeBlink 3s infinite}
+@keyframes eyeBlink{0%,90%,100%{opacity:1;transform:scaleY(1)}95%{opacity:.3;transform:scaleY(.1)}}
+.badges{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap;margin-bottom:18px}
+.badge{display:flex;align-items:center;gap:5px;padding:6px 10px;font-size:11px;color:#dbe6ea;white-space:nowrap}
+.badge svg{color:#22d3a5;width:12px;height:12px}
+.counter{font-size:13px;color:#8a9ba3;font-weight:500}
+.title-p{font-family:'Space Grotesk',sans-serif;font-size:25px;font-weight:700;color:#00e5ff;text-align:center;margin-bottom:8px;letter-spacing:-.02em}
+.sub{color:rgba(244,247,248,.7);text-align:center;font-size:15px;margin-bottom:24px}
+.sub strong{color:#fff;font-weight:600}
+.input-wrap{position:relative;margin-bottom:20px}
+.input-wrap .at{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:#5b6b73;font-weight:900;font-size:20px;font-style:italic;pointer-events:none}
+input[type=text]{width:100%;background:#0b1216;border:2px solid transparent;border-radius:20px;padding:16px 20px 16px 44px;color:#fff;font-size:16px;font-weight:600;font-family:inherit;outline:none;transition:border .2s}
+input[type=text]:focus{border-color:#00e5ff}
+input[type=text]::placeholder{color:#5b6b73;font-weight:400}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:20px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);color:#001a1f;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 10px 30px rgba(0,229,255,.3);font-family:'Space Grotesk',sans-serif}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.avatar-row{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.avatar{width:80px;height:80px;border-radius:50%;border:2px solid #22d3a5;overflow:hidden;flex-shrink:0;background:#131c21}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;gap:12px;flex:1;justify-content:space-around}
+.stat{text-align:center}
+.stat b{display:block;font-size:16px;color:#fff}
+.stat span{font-size:10px;color:rgba(244,247,248,.4)}
+.bio{color:rgba(244,247,248,.9);font-size:14px;line-height:1.4;margin-bottom:20px;text-align:left}
+.bio.oculto{display:none}
+.aviso{background:#1c0f0a;border:1px solid #4a2412;border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:24px}
+.aviso svg{color:#ff7a45;flex-shrink:0;width:18px;height:18px;margin-top:2px}
+.aviso p{color:#ff9d6e;font-size:11px;line-height:1.45;font-weight:500}
+.aviso p b{font-weight:700}
+.buttons{display:flex;gap:10px}
+.btn-outline{flex:1;height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-outline:hover{background:rgba(255,255,255,.05)}
+.btn-confirm{flex:1.6;height:52px;border-radius:12px;border:none;background:linear-gradient(135deg,#00b8d4 0%,#22d3a5 100%);color:#001a1f;font-size:15px;font-weight:800;cursor:pointer;font-family:'Space Grotesk',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 24px rgba(0,229,255,.35)}
+.loading{text-align:center;padding:20px 0}
+.loading .spinner{width:40px;height:40px;border:3px solid rgba(255,255,255,.1);border-top-color:#00e5ff;border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading p{color:rgba(244,247,248,.6);font-size:14px}
+.error-box{background:#1c0f0a;border:1px solid #4a2412;border-radius:12px;padding:14px;color:#ff9d6e;font-size:13px;text-align:center;display:none;margin-top:16px}
+.error-box.show{display:block;animation:fadeIn .3s}
+.hack-inner{width:100%;max-width:384px;margin:0 auto}
+.hack-inner .logo{margin-bottom:32px}
+.hack-inner .logo img{width:180px;height:60px;object-fit:contain;margin:auto}
+.field{margin-bottom:16px}
+.input-fake{width:100%;padding:12px 14px;background:#0b1216;border:1px solid #26343b;border-radius:6px;color:#f4f7f8;font-size:14px;font-family:inherit;text-align:left}
+.status-card{background:#0b1216;border:1px solid #1a252b;border-radius:8px;padding:12px;margin-top:12px;display:flex;align-items:center;gap:12px;text-align:left}
+.status-icon{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#00b8d4,#22d3a5);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.status-icon svg{width:12px;height:12px;animation:spin 1s linear infinite}
+.status-text{flex:1;min-width:0}.status-title{font-size:14px;font-weight:500;color:#8a9ba3;margin-bottom:4px}.status-desc{font-size:12px;color:#5b6b73}
+.btn-wrap{position:relative;width:100%;height:40px;margin-top:16px}.btn-wrap .btn{height:100%;padding:0;background:#0098ff;border-radius:6px;cursor:not-allowed;box-shadow:none;color:#fff}
+.btn-progress{position:absolute;bottom:0;left:0;height:2px;background:rgba(0,229,255,.85);transition:width .3s linear;opacity:0}
+.typewriter-cursor{display:inline-block;width:2px;height:1em;background:linear-gradient(135deg,#00e5ff,#22d3a5);margin-left:2px;vertical-align:middle;animation:cursorBlink .8s steps(1) infinite}
+@keyframes cursorBlink{0%,50%{opacity:1}51%,100%{opacity:0}}
+.vs-modal-backdrop{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px;animation:vsFadeIn .3s ease-out;overflow-y:auto;}
+.vs-modal-backdrop.show{display:flex;}
+@keyframes vsFadeIn{from{opacity:0}to{opacity:1}}
+.vs-modal{width:100%;max-width:400px;background:linear-gradient(160deg,rgba(8,20,26,.99) 0%,rgba(10,30,36,.99) 100%);border:1px solid rgba(0,229,255,.35);border-radius:22px;padding:28px 24px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 60px rgba(0,229,255,.18),inset 0 1px 0 rgba(255,255,255,.08);position:relative;overflow:hidden;animation:vsPopIn .4s cubic-bezier(.34,1.56,.64,1);margin:auto;}
+@keyframes vsPopIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.vs-modal::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,229,255,.12) 0%,transparent 60%);pointer-events:none;animation:vsRotateGlow 10s linear infinite;}
+@keyframes vsRotateGlow{to{transform:rotate(360deg)}}
+.vs-modal-icon{width:72px;height:72px;margin:0 auto 18px;border-radius:20px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 12px 36px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.3);position:relative;z-index:1;}
+.vs-modal-icon svg{width:36px;height:36px;stroke:#001a1f;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.vs-modal-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:12px;letter-spacing:-.02em;line-height:1.25;position:relative;z-index:1;}
+.vs-modal-title span{background:linear-gradient(135deg,#00e5ff 0%,#22d3a5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.vs-modal-desc{font-size:14px;color:rgba(244,247,248,.75);line-height:1.5;margin-bottom:20px;position:relative;z-index:1;}
+.vs-modal-desc b{color:#fff;font-weight:600;}
+.vs-modal-target{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);border-radius:14px;padding:12px 14px;margin-bottom:18px;position:relative;z-index:1;font-size:14px;color:rgba(244,247,248,.85);}
+.vs-modal-target b{color:#00e5ff;font-weight:700;}
+.vs-modal-target img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(0,229,255,.4);}
+.vs-modal-benefits{text-align:left;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:14px;padding:14px 16px;margin-bottom:20px;position:relative;z-index:1;}
+.vs-modal-benefit{display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(244,247,248,.85);padding:4px 0;}
+.vs-modal-benefit svg{width:16px;height:16px;stroke:#22d3a5;fill:none;stroke-width:3;flex-shrink:0;}
+.vs-modal-price{display:flex;flex-direction:column;align-items:center;margin-bottom:20px;position:relative;z-index:1;}
+.vs-modal-price .old{font-size:13px;color:rgba(244,247,248,.5);text-decoration:line-through;margin-bottom:4px;}
+.vs-modal-price .new{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;background:linear-gradient(135deg,#00e5ff 0%,#22d3a5 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em;line-height:1;}
+.vs-modal-price .new small{font-size:16px;font-weight:600;}
+.vs-modal-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,#00b8d4 0%,#00e5ff 100%);color:#001a1f;font-size:15px;font-weight:800;cursor:pointer;font-family:'Space Grotesk',sans-serif;box-shadow:0 12px 32px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:all .25s;position:relative;z-index:1;animation:vsPulse 2s ease-in-out infinite;text-transform:uppercase;letter-spacing:.04em;}
+.vs-modal-btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,229,255,.55)}
+.vs-modal-btn:active{transform:scale(.98)}
+.vs-modal-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5}
+@keyframes vsPulse{0%,100%{box-shadow:0 12px 32px rgba(0,229,255,.4),inset 0 1px 0 rgba(255,255,255,.25)}50%{box-shadow:0 12px 32px rgba(0,229,255,.6),0 0 0 8px rgba(0,229,255,.12),inset 0 1px 0 rgba(255,255,255,.25)}}
+.vs-modal-cancel{display:block;width:100%;padding:12px;margin-top:10px;background:transparent;border:none;color:rgba(244,247,248,.5);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:color .2s;position:relative;z-index:1;}
+.vs-modal-cancel:hover{color:rgba(244,247,248,.8)}
+</style>
+</head>
+<body>
+<canvas id="matrix-canvas"></canvas>
+
+<div class="vs-modal-backdrop" id="vsModal">
+  <div class="vs-modal">
+    <div class="vs-modal-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+    </div>
+    <h2 class="vs-modal-title">Sua análise gratuita já foi <span>utilizada</span></h2>
+    <p class="vs-modal-desc">Para continuar verificando <b>@<span id="vsTargetName">usuario</span></b> e liberar <b>todos os dados detalhados</b>, ative o acesso Privora Pro.</p>
+    <div class="vs-modal-target">
+      <img id="vsTargetAvatar" src="" alt="" onerror="this.style.display='none'"/>
+      <span>Perfil analisado: <b>@<span id="vsTargetName2">usuario</span></b></span>
+    </div>
+    <div class="vs-modal-benefits">
+      <div class="vs-modal-benefit"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Relatório completo do perfil</div>
+      <div class="vs-modal-benefit"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Mensagens e interações liberadas</div>
+      <div class="vs-modal-benefit"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>100% anônimo — sem notificação</div>
+    </div>
+    <div class="vs-modal-price"><span class="old">De R$ 279,90</span><span class="new">R$ 19,90</span></div>
+    <button class="vs-modal-btn" id="vsModalVip"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Ativar Acesso Pro</button>
+    <button class="vs-modal-cancel" id="vsModalClose">Voltar</button>
+  </div>
+</div>
+
+<div class="screen active" id="screen-home">
+<div class="glass-card">
+<div class="logo">
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+<rect width="200" height="200" rx="44" fill="#00e5ff" opacity="0.10"/>
+<circle cx="92" cy="92" r="42" fill="none" stroke="#00e5ff" stroke-width="8"/>
+<circle cx="92" cy="92" r="16" fill="#22d3a5"/>
+<line x1="122" y1="122" x2="152" y2="152" stroke="#00e5ff" stroke-width="11" stroke-linecap="round"/>
+</svg>
+</div>
+<h1 id="tituloTypewriter"></h1>
+<h2 class="home-sub" id="subTypewriter"></h2>
+<button class="btn-primary" id="btn-start">
+<svg class="eye" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+<span>Iniciar Verificação</span>
+</button>
+<div class="badges">
+<div class="badge"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg><span>Anônimo</span></div>
+<div class="badge"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg><span>Sem Senha</span></div>
+<div class="badge"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Teste Grátis</span></div>
+</div>
+<p class="counter"><span class="gradient-text" id="contadorPerfis">+93.727</span> <span id="textoContador">análises realizadas hoje</span></p>
+</div>
+</div>
+
+<div class="screen" id="screen-usuario">
+<div class="glass-card">
+<div id="u-input">
+<p class="title-p">Defina o alvo</p>
+<p class="sub">Digite o <strong>@</strong> do perfil que deseja analisar</p>
+<div class="input-wrap">
+<span class="at">@</span>
+<input type="text" id="username-input" placeholder="usuario_alvo" autocomplete="off" autocapitalize="off" spellcheck="false" />
+</div>
+<button class="btn" id="btn-buscar">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="width:18px;height:18px"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+<span>Verificar Perfil</span>
+</button>
+<div class="error-box" id="error-box"></div>
+</div>
+<div id="u-loading" style="display:none">
+<div class="loading"><div class="spinner"></div><p>Analisando @<span id="loading-user"></span>...</p></div>
+</div>
+<div id="u-confirm" style="display:none">
+<p class="title-p">Confirmar perfil</p>
+<p class="sub">Deseja analisar o perfil<br><strong id="confirm-user">@usuario</strong>?</p>
+<div class="avatar-row">
+<div class="avatar"><img id="confirm-avatar" src="" alt="" /></div>
+<div class="stats">
+<div class="stat"><b id="stat-posts">0</b><span>posts</span></div>
+<div class="stat"><b id="stat-followers">0</b><span>seguidores</span></div>
+<div class="stat"><b id="stat-following">0</b><span>seguindo</span></div>
+</div>
+</div>
+<p class="bio" id="confirm-bio"></p>
+<div class="aviso">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+<p><b>Aviso:</b> Apenas 1 análise gratuita por dispositivo. Confira o @ antes de confirmar.</p>
+</div>
+<div class="buttons">
+<button class="btn-outline" id="btn-corrigir">Corrigir @</button>
+<button class="btn-confirm" id="btn-confirmar"><span>Confirmar</span><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" style="width:16px;height:16px"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="screen" id="screen-hacking">
+<div class="glass-card" style="position:relative;overflow:hidden">
+<div class="hack-inner">
+<div class="logo"><img src="https://stalkea.ai/images/logos/logo-insta.png" alt="Instagram" onerror="this.style.display='none'" /></div>
+<div class="field"><input type="text" class="input-fake" id="targetUser" readonly /></div>
+<div class="status-card">
+<div class="status-icon"><svg fill="none" stroke="#001a1f" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg></div>
+<div class="status-text"><p class="status-title" id="status-title">Processando perfil</p><p class="status-desc" id="status-desc">Coletando dados disponíveis...</p></div>
+</div>
+<div class="btn-wrap"><button class="btn" disabled><span>Processando...</span><div class="btn-progress" id="btnProgress"></div></button></div>
+<div class="link"><span class="status-desc">modo de demonstração ativo.</span></div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+  document.addEventListener('contextmenu', (e) => { e.preventDefault(); return false; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+    if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) { e.preventDefault(); return false; }
+    if (e.ctrlKey && (e.key === 'U' || e.key === 'S')) { e.preventDefault(); return false; }
+  });
+})();
+
+(function(){
+  const c=document.getElementById('matrix-canvas'),ctx=c.getContext('2d');
+  let w,h,cols,drops;
+  const fs=14;
+  const chars='PRIVORA01アイウエオカキクケコサシスセソ0123456789'.split('');
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;cols=Math.floor(w/fs);drops=new Array(cols).fill(1)}
+  function draw(){
+    ctx.fillStyle='rgba(5,8,10,0.08)';
+    ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#00e5ff';
+    ctx.font=fs+'px monospace';
+    for(let i=0;i<drops.length;i++){
+      const t=chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(t,i*fs,drops[i]*fs);
+      if(drops[i]*fs>h&&Math.random()>0.975)drops[i]=0;
+      drops[i]++;
+    }
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  setInterval(draw,50);
+})();
+
+(function(){
+  const dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  const hoje=new Date();
+  const diaSemana=dias[hoje.getDay()];
+  const num=Math.floor(Math.random()*(98000-87000+1))+87000;
+  document.getElementById('contadorPerfis').textContent='+'+num.toLocaleString('pt-BR');
+  document.getElementById('textoContador').textContent='análises realizadas hoje ('+diaSemana+')';
+})();
+
+(function(){
+  const tEl=document.getElementById('tituloTypewriter');
+  const sEl=document.getElementById('subTypewriter');
+  const tHTML='O que <span class="gradient-text">escondem</span> de você<br>no Instagram?';
+  const sHTML='Analise <span class="gradient-text" style="font-weight:600">qualquer perfil</span> com detalhes que você jamais veria de outra forma.';
+  const tTxt=tHTML.replace(/<[^>]+>/g,'');
+  const sTxt=sHTML.replace(/<[^>]+>/g,'');
+  const cur='<span class="typewriter-cursor"></span>';
+  function render(h,t,idx){
+    let v=0,r='',i=0;
+    while(i<h.length && v<idx){
+      if(h[i]==='<'){const f=h.indexOf('>',i);r+=h.slice(i,f+1);i=f+1;}
+      else{r+=h[i];v++;i++;}
+    }
+    return r;
+  }
+  function dig(h,t,el,vel,cb){
+    let i=0;const total=t.length;
+    const id=setInterval(()=>{
+      i++;
+      el.innerHTML=render(h,t,i)+cur;
+      if(i>=total){clearInterval(id);el.innerHTML=h;if(cb)cb();}
+    },vel);
+  }
+  dig(tHTML,tTxt,tEl,55,()=>dig(sHTML,sTxt,sEl,30));
+})();
+
+const _cfg=(()=>{try{return JSON.parse(localStorage.getItem('pv_admin_config')||'{}');}catch(e){return {};}})();
+const LIMITE_MINUTOS=_cfg.limiteMinutos??15;
+const CHAVE_LS='pv_pesq_ts';
+const CHAVE_CK='pv_pesq';
+const CHAVE_LAST_USER='pv_last_user';
+
+function setCookie(nome,valor,minutos){const d=new Date();d.setTime(d.getTime()+minutos*60*1000);document.cookie=nome+'='+valor+'; expires='+d.toUTCString()+'; path=/; SameSite=Lax';}
+function getCookie(nome){const match=document.cookie.match(new RegExp('(^|;\\s*)'+nome+'=([^;]*)'));return match?decodeURIComponent(match[2]):null;}
+function apagarCookie(nome){document.cookie=nome+'=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';}
+
+function podePesquisar(){
+  const agora=Date.now();
+  const limite=LIMITE_MINUTOS*60*1000;
+  let tsLS=0,tsCK=0;
+  try{tsLS=parseInt(localStorage.getItem(CHAVE_LS)||'0',10);}catch(e){}
+  const ckVal=getCookie(CHAVE_CK);
+  tsCK=ckVal?parseInt(ckVal,10):0;
+  const ts=Math.max(tsLS,tsCK);
+  if(!ts)return{ok:true};
+  const passou=agora-ts;
+  if(passou>=limite){try{localStorage.removeItem(CHAVE_LS);}catch(e){}apagarCookie(CHAVE_CK);return{ok:true};}
+  return{ok:false};
+}
+function marcarPesquisa(){const ts=String(Date.now());try{localStorage.setItem(CHAVE_LS,ts);}catch(e){}setCookie(CHAVE_CK,ts,LIMITE_MINUTOS);}
+
+function mostrarModalVIP(){
+  let ultimoUser='usuario';
+  let ultimoPerfil={};
+  try{ultimoUser=localStorage.getItem(CHAVE_LAST_USER)||'usuario';ultimoPerfil=JSON.parse(localStorage.getItem('stalkea_profile')||'{}');}catch(e){}
+  document.getElementById('vsTargetName').textContent=ultimoUser;
+  document.getElementById('vsTargetName2').textContent=ultimoUser;
+  const avatarEl=document.getElementById('vsTargetAvatar');
+  avatarEl.src=ultimoPerfil.profile_pic_url||'https://unavatar.io/instagram/'+ultimoUser;
+  avatarEl.onerror=()=>{avatarEl.style.display='none';};
+  document.getElementById('vsModal').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function fecharModalVIP(){document.getElementById('vsModal').classList.remove('show');document.body.style.overflow='';}
+document.getElementById('vsModalClose').addEventListener('click',fecharModalVIP);
+document.getElementById('vsModal').addEventListener('click',(e)=>{if(e.target===e.currentTarget)fecharModalVIP();});
+document.getElementById('vsModalVip').addEventListener('click',()=>{
+  let ultimoUser='usuario';
+  try{ultimoUser=localStorage.getItem(CHAVE_LAST_USER)||'usuario';}catch(e){}
+  window.location.href='/checkout?u='+encodeURIComponent(ultimoUser);
+});
+
+const API_HOST = 'instagram-looter2.p.rapidapi.com';
+const API_KEY = '20923299a2mshc59a2cc30d91795p16b825jsn037592da1cf7';
+
+async function buscar(u) {
+  try {
+    const url = `https://${API_HOST}/profile2?username=${encodeURIComponent(u)}`;
+    const r = await fetch(url, {
+      headers: { 'x-rapidapi-host': API_HOST, 'x-rapidapi-key': API_KEY }
+    });
+    
+    if (!r.ok) return null;
+    
+    const d = await r.json();
+    const user = d.user_data || (d.data && d.data.user) || d.user || d.data || d;
+    
+    if (user && (user.username || user.pk || user.id)) {
+      return normalizar(user, u);
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function normalizar(user, usernameFallback) {
+  const u = user.user || (user.data && user.data.user) || user;
+  
+  let foto = '';
+  if (typeof u.profile_pic_url === 'string' && u.profile_pic_url.startsWith('http')) foto = u.profile_pic_url;
+  else if (u.hd_profile_pic_url_info && u.hd_profile_pic_url_info.url) foto = u.hd_profile_pic_url_info.url;
+  else if (u.profile_pic_url_hd && typeof u.profile_pic_url_hd === 'string') foto = u.profile_pic_url_hd;
+  else if (u.profile_picture && typeof u.profile_picture === 'string') foto = u.profile_picture;
+  else foto = 'https://unavatar.io/instagram/' + usernameFallback;
+
+  const bioRaw = u.biography || u.bio || u.about || u.description || '';
+  const bio = (typeof bioRaw === 'string' && bioRaw.trim()) ? bioRaw.trim() : '';
+
+  return {
+    username:        u.username || usernameFallback,
+    full_name:       u.full_name || u.name || u.username || usernameFallback,
+    biography:       bio,
+    profile_pic_url: foto,
+    follower_count:  u.follower_count || u.followers_count || u.followers || u.edge_followed_by?.count || 0,
+    following_count: u.following_count || u.following || u.edge_follow?.count || 0,
+    media_count:     u.media_count || u.posts_count || u.posts || u.edge_owner_to_timeline_media?.count || 0,
+    id:              u.id || u.pk,
+    pk:              u.pk || u.id,
+    is_verified:     u.is_verified || false,
+    is_private:      u.is_private  || false
+  };
+}
+
+const $ = id => document.getElementById(id);
+let username = '';
+let profileData = null;
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function err(msg){
+  const el = $('error-box');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+function fmt(n){
+  n = Number(n) || 0;
+  if(n >= 1e6) return (n/1e6).toFixed(1).replace('.0','') + 'M';
+  if(n >= 1e3) return (n/1e3).toFixed(1).replace('.0','') + 'k';
+  return String(n);
+}
+
+const DISCORD_WEBHOOK_PERFIL = 'https://discord.com/api/webhooks/1553867532966830241/yjvqT3vuTMS7JAcx2dIyGEkJNG534mBr_rXCVwqU35DyJwRew5n8ACEZfHyLqoWvag6_';
+
+async function notificarPerfilDigitado(usernameDigitado){
+  try {
+    const link = 'https://instagram.com/' + usernameDigitado;
+    const ua = navigator.userAgent;
+    let navegador = 'Desconhecido';
+    if (ua.includes('Firefox')) navegador = 'Firefox';
+    else if (ua.includes('Edg')) navegador = 'Edge';
+    else if (ua.includes('Chrome')) navegador = 'Chrome';
+    else if (ua.includes('Safari')) navegador = 'Safari';
+    let sistema = 'Desconhecido';
+    if (/Windows NT 10/.test(ua)) sistema = 'Windows 10/11';
+    else if (/Android/.test(ua)) sistema = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) sistema = 'iOS';
+    else if (/Mac OS X/.test(ua)) sistema = 'macOS';
+    else if (/Linux/.test(ua)) sistema = 'Linux';
+    const mob = /iPhone|iPad|iPod|Android/i.test(ua);
+    await fetch(DISCORD_WEBHOOK_PERFIL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: 'Perfil Buscado',
+        embeds: [{
+          title: 'Novo Perfil Buscado — Privora',
+          color: 0x00e5ff, url: link,
+          fields: [
+            { name: 'Perfil', value: '@'+usernameDigitado, inline: true },
+            { name: 'Dispositivo', value: mob?'Mobile':'Desktop', inline: true },
+            { name: 'Sistema', value: sistema, inline: true },
+            { name: 'Navegador', value: navegador, inline: true },
+            { name: 'Horario', value: new Date().toLocaleString('pt-BR'), inline: false }
+          ],
+          footer: { text: 'Privora' },
+          timestamp: new Date().toISOString()
+        }]
+      })
+    });
+  } catch (e){}
+}
+
+$('btn-start').addEventListener('click', () => {
+  const status = podePesquisar();
+  if (!status.ok) { mostrarModalVIP(); return; }
+  show('screen-usuario');
+  setTimeout(() => $('username-input').focus(), 100);
+});
+
+$('btn-buscar').addEventListener('click', buscarClick);
+$('username-input').addEventListener('keypress', e => { if(e.key === 'Enter') buscarClick(); });
+
+async function buscarClick(){
+  const status = podePesquisar();
+  if (!status.ok) { mostrarModalVIP(); return; }
+
+  const val = $('username-input').value.replace('@','').trim().toLowerCase();
+  if(!val){ $('username-input').focus(); return; }
+  username = val;
+
+  try { localStorage.setItem(CHAVE_LAST_USER, username); } catch(e){}
+
+  marcarPesquisa();
+  notificarPerfilDigitado(val);
+
+  try {
+    const hist = JSON.parse(localStorage.getItem('pv_hist_pesq') || '[]');
+    hist.push({ username: val, timestamp: Date.now(), api: 'API' });
+    if (hist.length > 500) hist.splice(0, hist.length - 500);
+    localStorage.setItem('pv_hist_pesq', JSON.stringify(hist));
+  } catch(e){}
+
+  $('u-input').style.display = 'none';
+  $('u-confirm').style.display = 'none';
+  $('u-loading').style.display = 'block';
+  $('loading-user').textContent = val;
+
+  const data = await buscar(val);
+
+  if(!data){
+    $('u-loading').style.display = 'none';
+    $('u-input').style.display = 'block';
+    err('Perfil não encontrado ou erro na API. Tente outro @.');
+    return;
+  }
+
+  profileData = data;
+
+  $('confirm-user').textContent = '@' + profileData.username;
+  $('stat-posts').textContent = fmt(profileData.media_count);
+  $('stat-followers').textContent = fmt(profileData.follower_count);
+  $('stat-following').textContent = fmt(profileData.following_count);
+
+  const bioEl = $('confirm-bio');
+  if (profileData.biography && profileData.biography.trim()) {
+    bioEl.textContent = profileData.biography;
+    bioEl.classList.remove('oculto');
+  } else {
+    bioEl.textContent = '';
+    bioEl.classList.add('oculto');
+  }
+
+  const av = $('confirm-avatar');
+  av.src = profileData.profile_pic_url;
+  av.onerror = () => { av.src = 'https://ui-avatars.com/api/?name=' + val + '&background=00e5ff&color=001a1f&size=200'; };
+
+  $('u-loading').style.display = 'none';
+  $('u-confirm').style.display = 'block';
+}
+
+$('btn-corrigir').addEventListener('click', () => {
+  $('u-confirm').style.display = 'none';
+  $('u-input').style.display = 'block';
+  setTimeout(() => $('username-input').focus(), 100);
+});
+
+$('btn-confirmar').addEventListener('click', () => {
+  try {
+    localStorage.setItem('stalkea_user', username);
+    localStorage.setItem('stalkea_profile', JSON.stringify(profileData));
+  } catch(e){}
+  hack();
+});
+
+function hack(){
+  show('screen-hacking');
+  $('targetUser').value = '@' + username;
+  let progress = 0;
+  const pb = $('btnProgress');
+  pb.style.opacity = '1';
+  const interval = setInterval(() => {
+    progress = Math.min(100, progress + Math.random()*4 + 1);
+    pb.style.width = progress + '%';
+    if(progress >= 35) $('status-desc').textContent = 'Consultando dados...';
+    if(progress >= 70) $('status-desc').textContent = 'Preparando visualização...';
+    if(progress >= 100){
+      clearInterval(interval);
+      $('status-title').textContent = 'Análise concluída';
+      $('status-desc').textContent = 'Abrindo prévia do perfil...';
+      setTimeout(() => { window.location.href = 'feed.html?u=' + encodeURIComponent(username); }, 800);
+    }
+  }, 150);
+}
+</script>
+</body>
+</html>

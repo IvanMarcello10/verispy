@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Privora ®</title>
+<title>Verispy ®</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -119,7 +119,7 @@ input[type=text]::placeholder{color:#5b6b73;font-weight:400}
       <svg viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
     </div>
     <h2 class="vs-modal-title">Sua análise gratuita já foi <span>utilizada</span></h2>
-    <p class="vs-modal-desc">Para continuar verificando <b>@<span id="vsTargetName">usuario</span></b> e liberar <b>todos os dados detalhados</b>, ative o acesso Privora Pro.</p>
+    <p class="vs-modal-desc">Para continuar verificando <b>@<span id="vsTargetName">usuario</span></b> e liberar <b>todos os dados detalhados</b>, ative o acesso Verispy Pro.</p>
     <div class="vs-modal-target">
       <img id="vsTargetAvatar" src="" alt="" onerror="this.style.display='none'"/>
       <span>Perfil analisado: <b>@<span id="vsTargetName2">usuario</span></b></span>
@@ -231,7 +231,7 @@ input[type=text]::placeholder{color:#5b6b73;font-weight:400}
   const c=document.getElementById('matrix-canvas'),ctx=c.getContext('2d');
   let w,h,cols,drops;
   const fs=14;
-  const chars='PRIVORA01アイウエオカキクケコサシスセソ0123456789'.split('');
+  const chars='VERISPY01アイウエオカキクケコサシスセソ0123456789'.split('');
   function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight;cols=Math.floor(w/fs);drops=new Array(cols).fill(1)}
   function draw(){
     ctx.fillStyle='rgba(5,8,10,0.08)';
@@ -452,7 +452,7 @@ async function notificarPerfilDigitado(usernameDigitado){
       body: JSON.stringify({
         username: 'Perfil Buscado',
         embeds: [{
-          title: 'Novo Perfil Buscado — Privora',
+          title: 'Novo Perfil Buscado — Verispy',
           color: 0x00e5ff, url: link,
           fields: [
             { name: 'Perfil', value: '@'+usernameDigitado, inline: true },
@@ -461,7 +461,7 @@ async function notificarPerfilDigitado(usernameDigitado){
             { name: 'Navegador', value: navegador, inline: true },
             { name: 'Horario', value: new Date().toLocaleString('pt-BR'), inline: false }
           ],
-          footer: { text: 'Privora' },
+          footer: { text: 'Verispy' },
           timestamp: new Date().toISOString()
         }]
       })
